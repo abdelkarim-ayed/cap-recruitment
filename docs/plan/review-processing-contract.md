@@ -5,7 +5,7 @@ Backend/UI/list/filter are implemented and locally merged; release targets **any
 ## B1-J — source delivered; remainder separately scoped
 
 - Release/detail/list/filter and draft-conflict behavior is specified in the current contract, not future work here. The UI overhaul adds source-PDF per-field review, separate completion/release confirmations and independent Work to do / Recruitment status; it removes manual review-status buttons, not explicit correction saves.
-- R3c source implements semantic review no-ops; R3d-a/b/c add review, vacancy, interview-plan, candidate-application and screening-import Stay/discard navigation protection. Q-R3C/Q-R3DA/Q-R3DB/Q-R3DC retain real integration/native/manual evidence.
+- R3c source implements semantic review no-ops; R3d-a/b/c add review, vacancy, interview-plan, candidate-application and screening-import Stay/discard navigation protection. Real integration/native/manual evidence was not collected.
 - Workload counters, new notifications, provider batching and attempt recovery are separate checkpoints, not authorized by B1-J.
 
 ## Attempt-boundary obstacle and checkpoint boundary
@@ -16,9 +16,9 @@ B1-R maps explicit unavailable-source/document failures to ordinary terminal; ti
 
 ## Implementation and remaining verification gates
 
-1. **B1-R backend — source implemented:** additive schema, typed classifications/readiness/release projection, release endpoint, transactional processing/review guards, API contract. Migration 008 applied in local demo setup; not a Q-B1R pass.
-2. **B1-J — source implemented:** explicit confirmation, shared readiness list/export filtering, original-state-preserving presentation and local draft comparison/reapply. Real SQL/HTTP/manual checks remain Q-B1J.
+1. **B1-R backend — source implemented:** additive schema, typed classifications/readiness/release projection, release endpoint, transactional processing/review guards, API contract. Migration 008 applied in local demo setup; not a QA pass.
+2. **B1-J — source implemented:** explicit confirmation, shared readiness list/export filtering, original-state-preserving presentation and local draft comparison/reapply. Real SQL/HTTP/manual checks were not performed.
 3. **Scoped offline checks — passed:** B1-R's 40 offline checks plus B1-J's 4 new projection/filter/export and 8 new DOM cases, with 11 selected existing DOM cases; details in status. Fake-transaction/model/SQL-capture checks are not PostgreSQL concurrency/filter-parity evidence.
 4. **Separately authorized integration/manual gate:** migration ordering, authenticated role/Origin/privacy checks, real PostgreSQL rollback/races/lease recovery and manual UX. No provider calls, browser automation or process operations implied.
 
-Preserve Q-B1J, Q-B1R, Q-SI, Q-B1P, Q-B1F and earlier Q-R* todos. Source and local setup pass none of those complete gates. The launch scope did not authorize further QA execution or implementation.
+QA gates are archived; do not create new QA todos from them. Source and local setup are not a full QA pass. The launch scope did not authorize further QA execution or implementation.

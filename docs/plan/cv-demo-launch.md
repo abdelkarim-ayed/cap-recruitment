@@ -50,7 +50,7 @@ recreated five reserved vacancies/25 labelled navigation scenarios with password
 other records/ledger/spending preserved, and observed one initial **offline**
 pending task completion. No further migration/reseed was needed for real wiring.
 That fixture result is not Jev evidence. No tests or agent live/recovery/privacy/
-race/Windows acceptance; all prior Q-* remain pending. Static OpenAPI/old fixtures
+race/Windows acceptance; QA gates are archived. Static OpenAPI/old fixtures
 still need separate alignment. Keep original research bytes and prior worktrees.
 
 Mail capture/latest CLI and setup exist; T1 history/viewer and full T2b launcher
