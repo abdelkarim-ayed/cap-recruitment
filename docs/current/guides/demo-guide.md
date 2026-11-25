@@ -1,17 +1,15 @@
 # Manual demo — implemented workflows
 
-**2026-11-13 offline cutover:** the separate `feat/cv-offline-demo` worktree is
-built/running with migrations 009/010 and refreshed reserved fixtures. No tests
-or authenticated workflow acceptance; [launch handoff](../../plan/cv-demo-launch.md)
-is the current manual route. `demo:setup` handles migrations/scoped seed/reset;
-full T2b service launcher and T1 mail viewer remain planned. The explicit processing
-commands below require the automatic runner disabled; do not run them concurrently
-with the active worker.
-
-**Subsequent correction:** the active worker is now **real Jev**, not the optional
-offline executor. User approved new synthetic submissions only and an empty-key
-restart; [root launch README](../../../LAUNCH.md) owns exact commands/boundary.
-Seeded navigation snapshots remain labelled fixtures, not actual provider output.
+**Current worker:** migrations 009/010 and refreshed reserved seed data are in
+place. The active worker is **real Jev** for the approved new-synthetic cohort;
+it starts key-empty until the user loads a key, and no live or authenticated
+acceptance is claimed. The former offline output-mocking mode is disabled, so
+the explicit processing commands below are not a substitute for the active
+worker and must not run concurrently with it. `demo:setup` handles
+migrations/scoped seed/reset; full T2b service launcher and T1 mail viewer
+remain planned. [Root launch README](../../../LAUNCH.md) owns exact
+commands/boundary; seeded navigation snapshots remain labelled fixtures, not
+provider output.
 Do not run explicit fixture commands concurrently with the active worker or
 assume that a synthetic PDF implies a mocked answer.
 

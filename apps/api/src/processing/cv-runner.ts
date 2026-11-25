@@ -18,6 +18,7 @@ export class CvBackgroundRunner implements OnModuleInit, OnModuleDestroy {
     private readonly wake: ProcessingWake, @Inject(FIXTURE_REGISTRY) private readonly fixtures: FixtureRegistry) {}
   async onModuleInit() {
     const config = processingSettings(); this.mode = config.runner; this.liveSince = config.liveSince;
+    if (this.mode === 'offline-demo') this.logger.warn('PROCESSING_RUNNER=offline-demo is disabled: output-mocking produces no declared answers. See docs/current/contracts/processing-review-api.md.');
     if (this.mode === 'disabled') return;
     if (this.mode === 'fixture') {
       const records = this.fixtures.load(JSON.parse(await readFile(config.fixtureFile!, 'utf8')));

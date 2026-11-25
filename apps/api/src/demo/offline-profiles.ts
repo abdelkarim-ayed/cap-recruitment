@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url';
 import { buildCvRequest, type CvExtractorArgs, type CvNamedValue, type CvQuestion } from '@recruitment/domain';
 const sourceRoot = fileURLToPath(new URL('../../../../', import.meta.url));
 
+// DISABLED source history: these declarations fed the output-mocking executor,
+// not a processor. They are not used for extraction.
 // Destination-authored declarations reviewed against the transferred authoring
 // text/PDFs. Not archived provider responses, automatic inference or ground truth.
 const corpus = 'research/cv-extraction-lab/snapshot';

@@ -9,15 +9,11 @@ extraction activation; **do not copy this machine's paths/PID/cohort cutoff into
 an unrelated deployment**. Replace checkout/runtime paths and agree synthetic
 data/spending scope for that environment. RMUX is optional; use separate terminals.
 
-### Explicit extraction modes after the safe first launch
+### Extraction mode after the safe first launch
 
-Keep one backend only; stop your own disabled backend deliberately before choosing
-a different mode. Every restart loses the RAM key. From your checkout root:
-
-```sh
-# Offline: real native parsing, declared answers for the supplied known PDFs only.
-NODE_ENV=development MAIL_DRIVER=file EXTRACTION_DRIVER=disabled PROCESSING_READER=pdf PROCESSING_EXECUTOR=disabled PROCESSING_RUNNER=offline-demo node apps/api/dist/main.js
-```
+Keep one backend only; stop your own disabled backend deliberately before switching.
+Every restart loses the RAM key. The former `offline-demo` output-mocking mode is
+disabled; its command is no longer valid and no declared answers are produced.
 
 For **real Jev**, first agree a synthetic-data cohort and retain the existing hard
 controls. Get a UTC timestamp once with `node -p 'new Date().toISOString()'`; keep

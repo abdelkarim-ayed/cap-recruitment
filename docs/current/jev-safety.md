@@ -95,9 +95,10 @@ not a new billed observation. Private atomic file caches now retain validated
 successes across restarts, separated by fixture/live mode. They are not a ledger
 replacement: absent/corrupt cache after durable success still blocks another send.
 
-Backend modes include explicitly selected offline fixtures (not real answers)
-and the consent-gated `jev` runner. The latter is development-only, requires a
-fixed `PROCESSING_LIVE_SINCE`, native reader and the real Jev executor, and leaves
+The offline output-mocking mode is disabled. The consent-gated `jev` runner is
+the configured mode, key-empty until the user loads a key. It is
+development-only, requires a fixed `PROCESSING_LIVE_SINCE`, native reader and the
+real Jev executor, and leaves
 work unclaimed while key-empty. Its post-submit wake/5s DB scans process one
 application/request at a time. The user approved this bounded new-submission
 scope, not old queue draining, counter renewal or agent provider diagnostics.

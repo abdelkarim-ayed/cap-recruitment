@@ -1,6 +1,6 @@
 # Transition map for manual QA
 
-Source-derived expectations, not executed passes. On 2026-11-08 the user reported inspecting different seeded states, **not exercising transitions**. Do not close Q-T2A or other gates from that report. Recruitment, processing, readiness and review are separate dimensions; do not interpret the diagrams as one mandatory linear workflow. AI remains fixture/disabled only.
+Source-derived expectations, not executed passes. On 2026-11-08 the user reported inspecting different seeded states, **not exercising transitions**. Do not close Q-T2A or other gates from that report. Recruitment, processing, readiness and review are separate dimensions; do not interpret the diagrams as one mandatory linear workflow. PDF parsing and scoped Jev extraction are active for the approved new-synthetic cohort; the runner starts key-empty and has no live acceptance.
 
 ## Vacancy lifecycle
 
