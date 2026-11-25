@@ -91,11 +91,13 @@ external execution may continue/cost money; logical closure is not billing
 cancellation. [Jev safety](../jev-safety.md) remains mandatory.
 
 Reader/executor/runner defaults stay disabled. `PROCESSING_RUNNER=fixture` uses
-trusted bound tasks, a fixture file and disabled normal executor. The explicit
-`offline-demo` mode requires development, native PDF reader and disabled provider
-executor; it also handles new unbound submissions using declared profile answers.
-The explicit `jev` runner requires development, the consent-gated real executor
-and fixed `PROCESSING_LIVE_SINCE` UTC ISO boundary. Only submissions on/after that
+trusted bound tasks, a fixture file and disabled normal executor. The former
+`offline-demo` output-mocking mode is disabled; it is not a normal usage runner and
+produces no declared profile answers. The configuration still accepts the value
+for source/history compatibility and logs a warning if selected; it may need
+explicit reactivation if an older workflow depends on declared outputs. The explicit `jev` runner requires
+development, the consent-gated real executor and a fixed `PROCESSING_LIVE_SINCE`
+UTC ISO boundary. Only submissions on/after that
 boundary enter its cohort; reuse it on restart. Historical pending/failed records
 remain untouched; successful tasks and closed applications remain ineligible.
 Key-empty live mode performs no claims. All modes use post-commit wake + 5s scans, one non-overlapping application per API

@@ -1,6 +1,6 @@
 # P0-S — optional review readiness and manual release
 
-Backend/UI/list/filter are implemented and locally merged; release targets **any unfinished work**, including active processing, not a stall timer. Migrations 007/008 are applied locally. The user reported release → corrections → completion → read-only review working; this is partial manual evidence, not a full integration/privacy/race gate pass. Implemented rules live in the [current contract](../current/contracts/processing-review-api.md#optional-shared-review); [status](../current/status.md) separates offline/setup/manual evidence. Fixtures/disabled AI only; no live-provider smoke or API-key change authorized.
+Backend/UI/list/filter are implemented and locally merged; release targets **any unfinished work**, including active processing, not a stall timer. Migrations 007/008 are applied locally. The user reported release → corrections → completion → read-only review working; this is partial manual evidence, not a full integration/privacy/race gate pass. Implemented rules live in the [current contract](../current/contracts/processing-review-api.md#optional-shared-review); [status](../current/status.md) separates offline/setup/manual evidence. The approved new-synthetic cohort runs native PDF parsing and scoped real Jev from a key-empty start; no agent live-provider smoke or key change.
 
 ## B1-J — source delivered; remainder separately scoped
 
