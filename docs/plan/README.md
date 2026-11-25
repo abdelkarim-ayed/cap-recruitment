@@ -1,6 +1,6 @@
 # Planning index
 
-Planning baseline: 2026-11-09. R1/R2/R3a–d/SI/B1-P/F/R/J, T2a and the recruitment UI overhaul/consistency pass are locally merged into main. The [current frontend baseline](../current/guides/frontend-design.md) records implemented interaction/product/style choices; [UI follow-ups](ui-ux-overhaul.md) contain only remaining work and verification. Local setup applied migrations 007/008; dated build/offline/manual evidence is in [status](../current/status.md). The [task board](tasks.md) distinguishes completed implementation from pending QA. No push, live-provider work or blanket next-card approval.
+Planning baseline: 2026-11-09. R1/R2/R3a–d/SI/B1-P/F/R/J, T2a and the recruitment UI overhaul/consistency pass are locally merged into main. The [current frontend baseline](../current/guides/frontend-design.md) records implemented interaction/product/style choices; [UI follow-ups](ui-ux-overhaul.md) contain only remaining work and verification. Local setup applied migrations 007/008; dated build/offline/manual evidence is in [status](../current/status.md). The [task board](tasks.md) lists future work only; QA gates are archived. No push, live-provider work or blanket next-card approval.
 
 2026-11-13: transfer `a35a521` and CV source `82698b8` are locally merged on main
 (`c77aebe`). Five-family definitions/results/review/export are implemented, not

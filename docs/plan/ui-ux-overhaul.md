@@ -1,6 +1,6 @@
 # UI/UX follow-ups and implementation boundaries
 
-The overhaul and consistency pass are **implemented and locally merged into main**. Their decisions live in the **[durable frontend design baseline](../current/guides/frontend-design.md)**. Read it before changing existing screens; it replaces earlier competing examples/proposals. Keep API rules in [current contracts](../current/README.md), remaining verification on the [task board](tasks.md), and dated evidence in [status](../current/status.md). Pending QA does not make implemented UI a future design task. Do not append an implementation diary to the guide or reopen settled choices as unspecified design.
+The overhaul and consistency pass are **implemented and locally merged into main**. Their decisions live in the **[durable frontend design baseline](../current/guides/frontend-design.md)**. Read it before changing existing screens; it replaces earlier competing examples/proposals. Keep API rules in [current contracts](../current/README.md), future work on the [task board](tasks.md), and dated evidence in [status](../current/status.md). QA gates are archived, not a todo source; pending QA does not make implemented UI a future design task. Do not append an implementation diary to the guide or reopen settled choices as unspecified design.
 
 ## Implemented decisions to preserve
 
@@ -15,7 +15,9 @@ The overhaul and consistency pass are **implemented and locally merged into main
 | Compact effective-result decision file, authenticated links, explicit duplicate resolution, barred/grey errors/exclusions and file-error/final-confirmation dialogs | [Screening contract](../current/contracts/screening-api.md); [original CSV feedback](hr-export-import-ux.md) is context, not a competing spec |
 | Human form/automation wording, secondary technical settings, fixed read-only account email in builder/preview/intake | [Form authoring](../current/guides/frontend-design.md#decision-files-and-form-authoring) |
 
-## Remaining bounded work
+## Archived UX-overhaul review notes
+
+Historical context from the overhaul pass, not QA todos or a current specification.
 
 - **User review of implemented consistency:** plan inspect/edit separation, scope headings, topbar-only Inbox, human labels/validation/retry and grouped import are done. Review their actual layout/accessibility and report concrete remaining defects; no blanket second cleanup pass. Preserve useful failures/unknowns/fixture provenance.
 - **UX-NAV reproduction:** the reported missing interview sidebar item still needs actor/session/discoverability confirmation; source already has eligible-staff navigation. Do not invent a new permission or candidate appointment projection.
@@ -28,4 +30,4 @@ Choose a bounded approved slice on the [board](tasks.md). Inspect entity, actor,
 
 Retain React/Vite/hash routing/local components; no framework/platform migration is selected. No browser automation/screenshots, data reset, live-provider/spending changes or worker/retention runner follows from UI work. Prefer scoped builds/static/offline checks during churn; native UI is checked manually by the user.
 
-The completed UI branch has been merged without squash; no push was authorized. Its worktree is retained for the running preview, not unfinished implementation. Future UI source changes use a separate worktree and need their own scope/merge approval. Preserve unfamiliar changes and leave preview services alive; rediscover RMUX/listeners before managing agent-launched services.
+Frontend work starts from main: build from main before starting or restarting. Use another worktree only for a specific documented reason. Preserve unfamiliar changes and leave preview services alive; rediscover RMUX/listeners before managing agent-launched services.

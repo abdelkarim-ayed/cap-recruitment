@@ -1,6 +1,6 @@
 # Screening import — selected direction and remaining work
 
-SI and the compact export/grouped visual wizard are implemented and locally merged. The [current contract](../current/contracts/screening-api.md) owns exact behavior; [earlier feedback](hr-export-import-ux.md) is diagnostic context, not a competing unimplemented proposal. Migration 007 is applied locally. Builds/focused offline/DOM and partial manual-path evidence exist; real SQL/HTTP/round-trip/privacy/race verification remains incomplete.
+**Archived UX-overhaul diagnostic context.** SI and the compact export/grouped visual wizard are implemented and locally merged. The [current contract](../current/contracts/screening-api.md) owns exact behavior; [earlier feedback](hr-export-import-ux.md) is diagnostic context, not a competing proposal. QA gates are archived, not a todo source.
 
 ## Selected and implemented slice
 
@@ -20,8 +20,8 @@ Examples are operating options, not field research: teams can divide vacancies/d
 
 ## Remaining gates / scope boundaries
 
-- Q-SI: real migration/SQL/FK/transaction race/rollback validation; authenticated HTTP role/Origin/multipart/candidate-privacy checks; updated regression for changed review locks; manual export/edit/import/conflict/role-switch walkthrough. Isolated model/DOM checks are not these results.
-- P0-S/B1-R/J readiness, manual release, failure categorization and confirmation/list/export/draft UI are implemented. The user reported release/correction/completion/locked-review working; real integration/privacy/race remainder stays Q-B1R/J. Durable interrupted-live attempt recovery is B4-S, not solved by screening/release.
+- QA archived: real migration/SQL/FK/transaction race/rollback validation, authenticated HTTP role/Origin/multipart/candidate-privacy checks, updated regression for changed review locks and manual walkthroughs were not completed. Isolated model/DOM checks are not these results.
+- P0-S/B1-R/J readiness, manual release, failure categorization and confirmation/list/export/draft UI are implemented. The user reported release/correction/completion/locked-review working; real integration/privacy/race verification was not performed. Durable interrupted-live attempt recovery is B4-S, not solved by screening/release.
 - Notification remainder: submission/appointment/Pass/Offer/Hired and owner-finalization effects, broader candidate progress, explicit hide/lifetime, and historical-feed design. Screening notices alone are implemented; old interview retention unchanged.
 - B1-P publication freeze and B1-F explicit zero-interview owner Offer are implemented, with partial user-reported progression/owner-only evidence in status. Import uses undecided eligibility, never a review-ready gate. Broader notifications remain unimplemented.
 - Search/export tracking, regex, second file layout/JSON, causal receipts, claims/assignment and supervisor-only approval remain unimplemented. Further cards are not authorized by this checkpoint.

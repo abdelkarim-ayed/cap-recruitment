@@ -1,6 +1,6 @@
 # HR decision export and interactive import — feedback and source decisions
 
-Earlier feedback and exact synthetic reproduction below are diagnostic context, **not an implementation backlog**. Compact export/grouped import, form/email presentation, list memory and the selected UI overhaul are implemented and locally merged. [Current screening contract](../current/contracts/screening-api.md) and [frontend baseline](../current/guides/frontend-design.md) supersede the old proposals/parser behavior below, including duplicate inclusion, error reporting and return-context descriptions. Builds/focused offline/DOM checks exist; native/authenticated/SQL/race gates remain pending. Open reports: UX-NAV, the later corrected-input CSV/error pair still needing reproduction, and the source timing risk below. No provider work follows.
+**Archived UX-overhaul diagnostic context, not a current specification or QA backlog.** Compact export/grouped import, form/email presentation, list memory and the selected UI overhaul are implemented and locally merged. [Current screening contract](../current/contracts/screening-api.md) and [frontend baseline](../current/guides/frontend-design.md) supersede the old proposals/parser behavior below. Open reports carried forward: UX-NAV, the later corrected-input CSV/error pair still needing reproduction, and the source timing risk below.
 
 ## Collected requests
 
