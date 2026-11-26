@@ -1,0 +1,12 @@
+.git
+**/node_modules
+**/dist
+**/.turbo
+coverage
+*.tsbuildinfo
+docs/.ignore
+presentation/exports
+presentation/dist
+runtime
+.local
+*.log
