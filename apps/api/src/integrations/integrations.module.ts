@@ -9,9 +9,11 @@ import { demoExtractionFixtures, DisabledExtractionProvider, FixtureExtractionPr
 import { JevGateway } from './jev/jev.gateway.js';
 import { JevCredentials } from './jev/jev-credentials.js';
 import { JevKeyControl } from './jev/jev-key-control.js';
+import { JevAdminController } from './jev/jev-admin.controller.js';
 
 @Module({
   imports: [ConfigurationModule],
+  controllers: [JevAdminController],
   providers: [
     JevCredentials, JevGateway, JevKeyControl,
     { provide: MAIL_SENDER, inject: [RUNTIME_CONFIG], useFactory: (settings: RuntimeConfig) => settings.mail.driver === 'file' ? new FileMailSender(settings.mail.outboxDirectory) : new SmtpMailSender(settings.mail) },

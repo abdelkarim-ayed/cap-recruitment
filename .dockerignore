@@ -1,0 +1,14 @@
+.git
+**/node_modules
+**/dist
+**/.turbo
+coverage
+*.tsbuildinfo
+docs/.ignore
+presentation/exports
+presentation/dist
+runtime
+.local
+*.log
+
+# research/ is intentionally kept: demo seed reads SHA-checked PDFs/Markdown from it.

@@ -11,7 +11,10 @@ funding or synthetic fixtures are not authorization for paid/limit tests.
   refund/reset counters or renew allowance without explicit scoped consent.
   Exhausted allowance stops execution. The user explicitly authorized RAM-only
   local credential loading/rotation; the gateway no longer reads `JEV_API_KEY`.
-  This is source permission, not authorization for an agent to read/set real keys.
+  An admin-only HTTP path (`GET /api/admin/jev/status`, `POST /api/admin/jev/key`)
+  updates the same RAM-only credential state for hosted runs. It is a
+  user/admin action, not an agent key-access path. This is source permission,
+  not authorization for an agent to read/set real keys.
 - Reader/executor/runner defaults stay disabled. The user explicitly approved real
   execution for **new synthetic submissions** after the fixed launch boundary;
   only that cohort is enabled. No historical/bulk unscoped live drain, agent paid

@@ -8,8 +8,9 @@ import type { JevKeyCommand } from './jev-key-protocol.js';
 import { restrictWindowsJevPipe } from './jev-key-windows.js';
 import { fileURLToPath } from 'node:url';
 
-/** Local IPC only; no HTTP/TCP endpoint, key getter, persistence, provider
- * validation, task wake/retry or spending reset. Trust boundary: same OS user.
+/** Local IPC for CLI control; the guarded admin HTTP controller shares the same
+ * credential state for hosted deployments. No key getter, persistence, provider
+ * validation, task wake/retry or spending reset.
  */
 @Injectable()
 export class JevKeyControl implements OnModuleInit, OnModuleDestroy {
