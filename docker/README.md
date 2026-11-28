@@ -2,7 +2,8 @@
 
 A self-contained Compose bundle for a fresh clone on Windows (Docker Desktop)
 or another Linux VM. It starts PostgreSQL, Redis, Mailpit, the API and the web
-front end. All paths are relative to the repository root.
+front end. All paths are relative to the repository root. For hosted deployment
+notes, see [RENDER.md](RENDER.md).
 
 ## Quick start
 

@@ -107,6 +107,7 @@ services:
       - api
     environment:
       API_UPSTREAM: http://api:3000
+      PORT: 5173
     ports:
       - "5173:5173"
 
