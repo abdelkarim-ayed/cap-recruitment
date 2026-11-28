@@ -93,6 +93,20 @@ disabled in source.
 - **Native PDF dependency.** Do not install with `--no-optional`; pdf-inspector
   needs its platform-specific optional package (musl/glibc/msvc).
 
+## Parameters
+
+Compose supplies most values; override them only for hosted or native runs.
+
+| Variable | Default here | Notes |
+| --- | --- | --- |
+| `BETTER_AUTH_SECRET` | generated into `runtime/.env` | Secret; never committed. The launcher generates it when the template placeholder is found. |
+| `WEB_ORIGIN`, `BETTER_AUTH_URL` | `http://localhost:5173`, `http://localhost:3000` | Must match the browser origin exactly, including a host proxy port. |
+| `DATABASE_URL`, `REDIS_URL` | Compose service names | Use managed service URLs on a host; Redis is required by health and the spending guard. |
+| `RECRUITMENT_RUNTIME_ROOT` | `/runtime` | Keep fixed in Compose; point to a persistent disk mount on a host. Without it, runtime state lands in the source tree. |
+| `PORT` | `3000` API, `5173` web | The nginx template listens on `${PORT}`; hosts may inject their own web port. |
+| `MAIL_DRIVER` | `file` | Private capture; no SMTP account needed. |
+| `EXTRACTION_DRIVER`, `PROCESSING_READER`, `PROCESSING_EXECUTOR`, `PROCESSING_RUNNER` | `disabled` | Safe defaults. Live Jev is opt-in with fixed budgets and a fixed `PROCESSING_LIVE_SINCE`; do not loosen for a demo. |
+
 ## Direct Compose without the launcher
 
 Copy `docker/runtime.env.example` to `runtime/.env` (the launcher does this and
