@@ -22,6 +22,7 @@ export const actionRoles = {
   'interview.requestRescheduling': staff, 'interview.submitFeedback': staff,
   'interview.application': staff, 'interview.document': staff,
   'notification.list': roles, 'notification.read': roles, 'staff.access': staff,
+  'jev.key': ['admin'],
 } as const satisfies Record<string, readonly Role[]>;
 export type Action = keyof typeof actionRoles;
 

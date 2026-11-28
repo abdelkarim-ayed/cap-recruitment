@@ -65,7 +65,10 @@ No cache is cleared by `reset` or container restart. No provider key, spending
 counter or Redis namespace is changed by this bundle. Live Jev mode stays
 opt-in: keep the disabled defaults, load the key with `key set` when you
 deliberately enable it, and reuse a fixed `PROCESSING_LIVE_SINCE` across
-restarts. The former offline output-mocking mode is disabled in source.
+restarts. On hosted runs without container exec, an admin can set the same
+RAM-only credential through `POST /api/admin/jev/key`; `GET /api/admin/jev/status`
+returns only `{configured:boolean}`. The former offline output-mocking mode is
+disabled in source.
 
 ## Portability notes
 

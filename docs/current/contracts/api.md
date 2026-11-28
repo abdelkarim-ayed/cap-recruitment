@@ -31,6 +31,8 @@ Auth lives at `/api/auth`; application endpoints live at `/api`.
 | GET `/api/auth/ok` | Public | Auth handler liveness: `{ok: true}` |
 | GET `/api/me` | Session | `{user: {id, email, name, role}}`; no session token exposed |
 | GET `/api/staff/access` | Admin/recruiter/interviewer | Confirms staff access; temporary handoff/smoke endpoint, not staff management |
+| GET `/api/admin/jev/status` | Admin | `{configured: boolean}` only. No key, length, fingerprint, PID, revision, instance ID or provider data |
+| POST `/api/admin/jev/key` | Admin | Body `{key}`; replaces the RAM-only credential of the running backend. 204, empty body. Session and trusted Origin required; no key in logs or responses |
 | GET `/api/health` | Public | Liveness and agreed stage vocabulary |
 | GET `/api/health/ready` | Public | Database/Redis readiness; 503 when unavailable, no credentials/errors exposed |
 
