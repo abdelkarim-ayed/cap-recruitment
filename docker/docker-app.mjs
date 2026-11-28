@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { randomBytes } from 'node:crypto';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -30,8 +31,9 @@ Commands:
   reset     Run demo:setup reset once (explicit disposable-data recreation)
   key       Run the RAM-only Jev key CLI in the API container: set|status|clear
 
-Default engine: docker on Windows, podman elsewhere. Override with --engine
-or DOCKER_APP_ENGINE. All paths are relative to the repository root.`);
+Default engine: docker everywhere. Override with --engine or DOCKER_APP_ENGINE
+(for example --engine podman on the local LXC box). All paths are relative to
+the repository root.`);
 }
 
 function ensureRuntime() {
@@ -39,9 +41,21 @@ function ensureRuntime() {
   if (!existsSync(envFile)) {
     copyFileSync(envTemplate, envFile);
     console.log(`Created ${envFile}. Set BETTER_AUTH_SECRET before using the app.`);
-  } else if (readFileSync(envFile, 'utf8').includes('replace-with')) {
-    console.warn('Warning: BETTER_AUTH_SECRET is still the template placeholder.');
+  } else {
+    const current = readFileSync(envFile, 'utf8');
+    if (current.includes('replace-with')) {
+      writeFileSync(envFile, current.replace('replace-with-a-long-random-value', randomBytes(32).toString('base64url')));
+      console.log('Generated a new BETTER_AUTH_SECRET in runtime/.env.');
+    }
   }
+}
+
+function preflight(engine) {
+  if (engine !== 'docker') return true;
+  const check = spawnSync('docker', ['compose', 'version'], { stdio: 'ignore' });
+  if (check.status === 0) return true;
+  console.error('docker compose is not available. Install the Compose plugin (Docker Desktop includes it), or use --engine podman. See docker/README.md.');
+  return false;
 }
 
 function runCompose(engine, args) {
@@ -65,13 +79,14 @@ function runCompose(engine, args) {
 
 function main() {
   const argv = process.argv.slice(2);
-  let engine = process.env.DOCKER_APP_ENGINE || (process.platform === 'win32' ? 'docker' : 'podman');
+  let engine = process.env.DOCKER_APP_ENGINE || 'docker';
   if (argv[0] === '--engine') {
     if (!argv[1]) { usage(); process.exitCode = 1; return; }
     engine = argv[1];
     argv.splice(0, 2);
   }
   const [command, ...rest] = argv;
+  if (command !== 'help' && command !== undefined && !preflight(engine)) return;
 
   switch (command) {
     case 'up':

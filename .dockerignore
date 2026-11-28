@@ -10,3 +10,5 @@ presentation/dist
 runtime
 .local
 *.log
+
+# research/ is intentionally kept: demo seed reads SHA-checked PDFs/Markdown from it.

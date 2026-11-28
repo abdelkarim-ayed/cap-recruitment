@@ -39,6 +39,26 @@ services:
       - "51025:1025"
       - "58025:8025"
 
+  migrate:
+    build:
+      context: ..
+      dockerfile: docker/api.Dockerfile
+    env_file:
+      - ../runtime/.env
+    environment:
+      DATABASE_URL: postgresql://recruitment:recruitment_local@postgres:5432/recruitment
+      REDIS_URL: redis://redis:6379
+      RECRUITMENT_RUNTIME_ROOT: /runtime
+    volumes:
+      - ../runtime:/runtime
+    restart: "no"
+    command: ["sh", "-c", "node apps/api/dist/auth/migrate.js && node apps/api/dist/database/migrate.js"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
   api:
     build:
       context: ..
@@ -48,6 +68,8 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     env_file:
       - ../runtime/.env
     environment:

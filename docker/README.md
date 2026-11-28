@@ -10,18 +10,19 @@ From the repository root:
 
 ```sh
 node docker/docker-app.mjs up
-# edit runtime/.env: set BETTER_AUTH_SECRET to a long random value
-node docker/docker-app.mjs restart
 node docker/docker-app.mjs seed
 ```
 
-Windows PowerShell uses the same commands. The launcher picks `docker compose`
-on Windows and `podman compose` elsewhere; override with `--engine docker` or
-`DOCKER_APP_ENGINE`.
+Windows PowerShell uses the same commands. The launcher uses `docker compose`
+everywhere. On the local LXC box use `node docker/docker-app.mjs --engine podman
+up` or set `DOCKER_APP_ENGINE=podman`. The launcher checks that `docker compose`
+is available and prints an install hint if the plugin is missing.
 
-`up` creates `runtime/.env` from `docker/runtime.env.example` if it does not
-exist. The stack always starts with processing disabled and file mail; it never
-migrates, seeds or resets by itself.
+`up` creates `runtime/.env` from the template if absent and generates a real
+`BETTER_AUTH_SECRET` when the placeholder is present. A one-shot `migrate`
+service runs auth and database migrations before the API starts. The stack
+starts with processing disabled and file mail; it never seeds or resets by
+itself.
 
 ## Commands
 
@@ -66,9 +67,34 @@ opt-in: keep the disabled defaults, load the key with `key set` when you
 deliberately enable it, and reuse a fixed `PROCESSING_LIVE_SINCE` across
 restarts. The former offline output-mocking mode is disabled in source.
 
+## Portability notes
+
+- **Containers only.** The app uses POSIX file modes, `O_NOFOLLOW`, uid checks
+  and atomic rename. Run the Linux containers even on Windows Docker Desktop;
+  native Windows execution is not supported.
+- **Seed inputs.** `demo:setup seed` reads SHA-256-checked PDFs/Markdown from
+  `research/cv-extraction-lab/snapshot/` in the build context. Never exclude
+  `research/` from `.dockerignore`. The legacy `demo:seed` script is dev-only
+  and is not used here.
+- **Paths.** `RECRUITMENT_RUNTIME_ROOT=/runtime` is fixed in the image and
+  Compose; without it runtime state is written into the source tree. For native
+  non-Compose runs, set it explicitly to your writable runtime directory.
+- **Origin.** Use `http://localhost:5173`, not `127.0.0.1`, or Better Auth
+  rejects writes as untrusted Origin.
+- **Redis.** `/api/health/ready` pings Redis and the Jev spending guard uses it.
+  Removing Redis requires code changes to both, not just a Compose edit.
+- **File ownership.** One-shot setup containers write `runtime/.local` as the
+  container user, so the host user may need `sudo` to inspect or delete those
+  files. Do not change Compose `user:` without rethinking the file-mode guards.
+- **Native PDF dependency.** Do not install with `--no-optional`; pdf-inspector
+  needs its platform-specific optional package (musl/glibc/msvc).
+
 ## Direct Compose without the launcher
 
-Copy `docker/runtime.env.example` to `runtime/.env`, set the secret, then:
+Copy `docker/runtime.env.example` to `runtime/.env` (the launcher does this and
+generates the secret for you). If `docker compose version` fails, install the
+Compose plugin or place the official CLI binary in `~/.docker/cli-plugins/`;
+Docker Desktop already includes it. Then:
 
 ```sh
 docker compose -p recruitment-app -f docker/compose.yaml up -d
