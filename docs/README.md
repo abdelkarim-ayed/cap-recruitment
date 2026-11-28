@@ -16,6 +16,7 @@ Read by question; do not reload the whole documentation tree.
 | Locally load/rotate a running gateway's RAM-only key | [Local key control](current/guides/jev-key-control.md); no environment/file fallback or paid validation |
 | Run/inspect the CV demo | [Launch handoff](plan/cv-demo-launch.md): active worktree/RMUX, real new-synthetic-submission scope, accounts/PDFs, setup and singleton rotation; no agent live validation |
 | Copyable launch/build/setup commands and mode/queue explanation | [Root launch README](../LAUNCH.md); explicit fixture/live boundary and research-only Jev health findings |
+| Run the demo in Docker on another machine / Windows | [Portable bundle](../docker/README.md): commands, ports, parameters; [hosted notes](../docker/RENDER.md) |
 | Report-support history | [Journal](journal.md): selective context, not the current specification |
 
 ## Meaning of the folders
