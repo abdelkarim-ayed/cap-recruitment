@@ -22,8 +22,9 @@ is available and prints an install hint if the plugin is missing.
 `up` creates `runtime/.env` from the template if absent and generates a real
 `BETTER_AUTH_SECRET` when the placeholder is present. A one-shot `migrate`
 service runs auth and database migrations before the API starts. The stack
-starts with processing disabled and file mail; it never seeds or resets by
-itself.
+starts with processing disabled and Mailpit SMTP mail by default; it never
+seeds or resets by itself. Set `MAIL_DRIVER=file` in the shell before `up` to
+use the private file-capture adapter instead.
 
 ## Commands
 
@@ -56,7 +57,8 @@ nginx proxies `/api` to `http://api:3000`.
 
 `runtime/.local` is bind-mounted to `/runtime/.local` in the API container:
 
-- Private documents and file-captured mail stay on the host.
+- Private documents stay on the host. With the default `smtp`, mail goes to the
+  Mailpit sink (UI on 58025); with `MAIL_DRIVER=file`, captures stay on the host.
 - `cv-cache` holds the PDF parser cache (PDF bytes hash + parser version/options
   → Markdown) and validated Jev response cache (exact hydrated request hash),
   separated by fixture/live mode.
@@ -104,7 +106,7 @@ Compose supplies most values; override them only for hosted or native runs.
 | `DATABASE_URL`, `REDIS_URL` | Compose service names | Use managed service URLs on a host; Redis is required by health and the spending guard. |
 | `RECRUITMENT_RUNTIME_ROOT` | `/runtime` | Keep fixed in Compose; point to a persistent disk mount on a host. Without it, runtime state lands in the source tree. |
 | `PORT` | `3000` API, `5173` web | The nginx template listens on `${PORT}`; hosts may inject their own web port. |
-| `MAIL_DRIVER` | `file` | Private capture; no SMTP account needed. |
+| `MAIL_DRIVER` | `smtp` (Mailpit) | Set `MAIL_DRIVER=file` in the shell before `up` for private file capture instead; Compose interpolation reads the shell, not `runtime/.env`. |
 | `EXTRACTION_DRIVER`, `PROCESSING_READER`, `PROCESSING_EXECUTOR`, `PROCESSING_RUNNER` | `disabled` | Safe defaults. Live Jev is opt-in with fixed budgets and a fixed `PROCESSING_LIVE_SINCE`; do not loosen for a demo. |
 
 ## Direct Compose without the launcher

@@ -14,8 +14,9 @@ Deploy as a Docker web service from `docker/api.Dockerfile`. Set:
 - `WEB_ORIGIN` / `BETTER_AUTH_URL` → the public Render URLs. Keep the same
   origin in the browser; `localhost` is only for local/VM Compose.
 - `RECRUITMENT_RUNTIME_ROOT` → persistent disk mount path, e.g. `/data`.
-- Keep `MAIL_DRIVER=file`, `EXTRACTION_DRIVER=disabled`, and all
-  `PROCESSING_*` defaults disabled.
+- Keep `EXTRACTION_DRIVER=disabled` and all `PROCESSING_*` defaults disabled.
+  Choose `MAIL_DRIVER` for the host: `smtp` for a reachable SMTP provider, or
+  `file` for private capture where SMTP is unavailable.
 - `PORT` is injected by Render; the API already reads it.
 
 Pre-deploy command for first boot (Render supports this for Docker services):
@@ -45,7 +46,8 @@ configure the `/api` rewrite yourself; the bundled nginx is the simple path.
 - Free Render Postgres expires after 30 days and has 1 GB; free Key Value is
   in-memory only. The dormant Jev spending guard tolerates that, but the app
   database needs the paid/managed service for anything lasting.
-- Free services block SMTP outbound ports; `MAIL_DRIVER=file` avoids that.
+- Free services block SMTP outbound ports; set `MAIL_DRIVER=file` for private
+  capture rather than relying on the portable bundle's `smtp` default.
 - Free services have no shell access or one-off jobs.
 
 ## Jev key on Render
