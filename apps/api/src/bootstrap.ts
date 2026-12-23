@@ -7,7 +7,7 @@ import type { Request, Response, NextFunction } from 'express';
 import { AppModule } from './app.module.js';
 import { AuthService } from './auth/auth.service.js';
 import type { INestApplication } from '@nestjs/common';
-import { RUNTIME_CONFIG, type RuntimeConfig } from './configuration/runtime-config.js';
+import { RUNTIME_CONFIG, trustedOriginAllows, type RuntimeConfig } from './configuration/runtime-config.js';
 import { JevKeyControl } from './integrations/jev/jev-key-control.js';
 
 export async function createApplication(logger: false | undefined = undefined) {
@@ -28,7 +28,7 @@ export async function createApplication(logger: false | undefined = undefined) {
 export function configureApplication(app: INestApplication) {
   const settings = app.get<RuntimeConfig>(RUNTIME_CONFIG);
   app.setGlobalPrefix('api');
-  app.enableCors({ origin: settings.webOrigin, credentials: true });
+  app.enableCors({ origin: (origin: string | undefined, callback: (error: Error | null, allow?: boolean) => void) => callback(null, !origin || trustedOriginAllows(origin, [new URL(settings.authUrl).origin, ...settings.webOrigins])), credentials: true });
   // Never trust a user-supplied IP header. Proxy trust can be configured later.
   app.use((request: Request, _response: Response, next: NextFunction) => {
     request.headers['x-recruitment-client-ip'] = request.socket.remoteAddress ?? '';

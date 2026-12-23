@@ -7,6 +7,7 @@ export interface RuntimeConfig {
   authSecret: string;
   authUrl: string;
   webOrigin: string;
+  webOrigins: string[];
   mail: {
     driver: 'smtp' | 'file';
     from: string;
@@ -18,6 +19,15 @@ export interface RuntimeConfig {
 }
 
 export const RUNTIME_CONFIG = Symbol('RUNTIME_CONFIG');
+
+export function trustedOriginAllows(origin: string, patterns: readonly string[]): boolean {
+  return patterns.some(pattern => {
+    if (pattern === '*' || pattern === origin) return true;
+    if (!pattern.includes('*')) return false;
+    const escaped = pattern.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*');
+    return new RegExp(`^${escaped}$`).test(origin);
+  });
+}
 
 export function readRuntimeConfig(env: NodeJS.ProcessEnv = process.env): RuntimeConfig {
   const authSecret = env.BETTER_AUTH_SECRET;
@@ -36,6 +46,7 @@ export function readRuntimeConfig(env: NodeJS.ProcessEnv = process.env): Runtime
     authSecret,
     authUrl: env.BETTER_AUTH_URL ?? 'http://localhost:3000',
     webOrigin: env.WEB_ORIGIN ?? 'http://localhost:5173',
+    webOrigins: (env.WEB_ORIGINS ?? 'http://*').split(',').map(value => value.trim()).filter(Boolean),
     mail: {
       driver, from: env.MAIL_FROM ?? 'Recruitment <recruitment@example.test>',
       outboxDirectory: join(projectRoot, '.local', 'mail-outbox'),

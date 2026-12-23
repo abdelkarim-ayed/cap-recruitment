@@ -9,7 +9,7 @@ export function createAuth(database: Pool, mail: MailSender, settings: RuntimeCo
   return betterAuth({
     appName: 'Recruitment', database, secret: settings.authSecret,
     baseURL: settings.authUrl,
-    trustedOrigins: [settings.webOrigin],
+    trustedOrigins: settings.webOrigins,
     advanced: { ipAddress: { ipAddressHeaders: ['x-recruitment-client-ip'] } },
     user: { additionalFields: { role: { type: 'string', required: true, defaultValue: 'candidate', input: false } } },
     emailAndPassword: { enabled: true, minPasswordLength: 12, maxPasswordLength: 128, requireEmailVerification: true, autoSignIn: false, revokeSessionsOnPasswordReset: true },
