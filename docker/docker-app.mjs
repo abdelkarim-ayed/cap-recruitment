@@ -2,97 +2,209 @@
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
-import { homedir } from 'node:os';
+import { homedir, platform } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '..');
 const composeFile = join(here, 'compose.yaml');
+const liveComposeFile = join(here, 'compose.live.yaml');
 const runtimeDir = join(repoRoot, 'runtime');
 const envFile = join(runtimeDir, '.env');
+const engineFile = join(runtimeDir, 'engine');
 const envTemplate = join(here, 'runtime.env.example');
 const project = 'recruitment-app';
 
 function usage() {
   console.log(`Portable recruitment demo (Docker Compose / Podman Compose)
 
-Usage: node docker/docker-app.mjs [--engine docker|podman] <command> [args]
+Usage: node docker/docker-app.mjs [--engine docker|podman|auto] <command> [options]
 
 Commands:
-  up        Create runtime/.env if absent, then start the whole stack
-  down      Stop and remove containers; keeps volumes and runtime/ data
-  stop      Stop containers without removing them
-  start     Start stopped containers
-  restart   Restart containers
-  status    Show container status
-  logs      Show the last 100 log lines
-  seed      Run demo:setup seed once (migrations + reserved fixtures)
-  reset     Run demo:setup reset once (explicit disposable-data recreation)
-  key       Run the RAM-only Jev key CLI in the API container: set|status|clear
+  demo          Start everything: prepare env, migrate, seed only an empty database
+  demo --live   Same, with the real Jev runner enabled (load key yourself)
+  demo --seed   Also attempt the reserved dataset seed on an existing database
+  demo --reset  Recreate only the reserved dataset (explicit; refuses live history)
+  up            Start the stack and migrations; never seeds
+  down          Stop and remove containers; keeps volumes and runtime/ data
+  stop|start|restart  Control containers without removing them
+  status        Show container status
+  logs          Show the last 100 log lines
+  doctor        Read-only config, health and key status
+  seed          Run demo:setup seed once (migrations + reserved fixtures)
+  reset         Run demo:setup reset once (explicit disposable-data recreation)
+  key           RAM-only Jev key CLI: set|status|clear
+  help          Print usage
 
-Default engine: docker everywhere. Override with --engine or DOCKER_APP_ENGINE
-(for example --engine podman on the local LXC box). All paths are relative to
-the repository root.`);
+Engine: auto (default) prefers Podman on Linux and Docker on Windows, remembers
+the choice in runtime/engine, and can be forced with --engine or DOCKER_APP_ENGINE.`);
+}
+
+function templateEntries() {
+  return readFileSync(envTemplate, 'utf8').split(/\r?\n/)
+    .map(line => line.trim())
+    .filter(line => line && !line.startsWith('#'))
+    .map(line => {
+      const index = line.indexOf('=');
+      return index > 0 ? [line.slice(0, index).trim(), line.slice(index + 1)] : null;
+    })
+    .filter(Boolean);
 }
 
 function ensureRuntime() {
   mkdirSync(runtimeDir, { recursive: true });
   if (!existsSync(envFile)) {
     copyFileSync(envTemplate, envFile);
-    console.log(`Created ${envFile}. Set BETTER_AUTH_SECRET before using the app.`);
-  } else {
-    const current = readFileSync(envFile, 'utf8');
-    if (current.includes('replace-with')) {
-      writeFileSync(envFile, current.replace('replace-with-a-long-random-value', randomBytes(32).toString('base64url')));
-      console.log('Generated a new BETTER_AUTH_SECRET in runtime/.env.');
-    }
+    console.log(`Created ${envFile}.`);
+  }
+  let current = readFileSync(envFile, 'utf8');
+  if (current.includes('replace-with-a-long-random-value')) {
+    current = current.replace('replace-with-a-long-random-value', randomBytes(32).toString('base64url'));
+    writeFileSync(envFile, current);
+    console.log('Generated a new BETTER_AUTH_SECRET in runtime/.env.');
+  }
+  const present = new Set(current.split(/\r?\n/).map(line => line.split('=')[0]?.trim()).filter(Boolean));
+  const missing = templateEntries().filter(([key]) => !present.has(key));
+  if (missing.length) {
+    const addition = `${current.endsWith('\n') || !current ? '' : '\n'}${missing.map(([key, value]) => `${key}=${value}`).join('\n')}\n`;
+    writeFileSync(envFile, current + addition);
+    console.log(`Added ${missing.length} default setting(s) to runtime/.env without changing existing values.`);
   }
 }
 
-function preflight(engine) {
-  if (engine !== 'docker') return true;
-  const check = spawnSync('docker', ['compose', 'version'], { stdio: 'ignore' });
-  if (check.status === 0) return true;
-  console.error('docker compose is not available. Install the Compose plugin (Docker Desktop includes it), or use --engine podman. See docker/README.md.');
+function hasCompose(engine) {
+  if (engine === 'docker' && spawnSync('docker', ['compose', 'version'], { stdio: 'ignore' }).status === 0) return true;
+  if (engine === 'podman') {
+    const env = { ...process.env };
+    if (!env.PODMAN_COMPOSE_PROVIDER) {
+      const localProvider = join(homedir(), '.local', 'bin', 'podman-compose');
+      if (existsSync(localProvider)) env.PODMAN_COMPOSE_PROVIDER = localProvider;
+    }
+    return spawnSync('podman', ['compose', 'version'], { stdio: 'ignore', env }).status === 0;
+  }
   return false;
 }
 
-function runCompose(engine, args) {
+function chooseEngine(requested) {
+  if (requested && requested !== 'auto') {
+    if (!hasCompose(requested)) {
+      console.error(`${requested} compose is not available. See docker/README.md.`);
+      process.exitCode = 1;
+      return null;
+    }
+    return requested;
+  }
+  if (existsSync(engineFile)) {
+    const saved = readFileSync(engineFile, 'utf8').trim();
+    if ((saved === 'docker' || saved === 'podman') && hasCompose(saved)) return saved;
+  }
+  const order = platform() === 'win32' ? ['docker', 'podman'] : ['podman', 'docker'];
+  const engine = order.find(hasCompose);
+  if (!engine) {
+    console.error('Neither Podman Compose nor Docker Compose is available. See docker/README.md.');
+    process.exitCode = 1;
+    return null;
+  }
+  mkdirSync(runtimeDir, { recursive: true });
+  writeFileSync(engineFile, `${engine}\n`);
+  return engine;
+}
+
+function composeArgs(engine, args, live = false) {
   const env = { ...process.env };
   if (engine === 'podman' && !env.PODMAN_COMPOSE_PROVIDER) {
     const localProvider = join(homedir(), '.local', 'bin', 'podman-compose');
     if (existsSync(localProvider)) env.PODMAN_COMPOSE_PROVIDER = localProvider;
   }
-  const result = spawnSync(
-    engine,
-    ['compose', '-p', project, '-f', composeFile, ...args],
-    { cwd: repoRoot, stdio: 'inherit', env },
-  );
+  return { command: engine, args: ['compose', '-p', project, '-f', composeFile, ...(live ? ['-f', liveComposeFile] : []), ...args], env };
+}
+
+function runCompose(engine, args, live = false, capture = false) {
+  const { command, args: compose, env } = composeArgs(engine, args, live);
+  const result = spawnSync(command, compose, { cwd: repoRoot, stdio: capture ? ['ignore', 'pipe', 'inherit'] : 'inherit', env, encoding: 'utf8' });
   if (result.error) {
     console.error(result.error.message);
     process.exitCode = 1;
-  } else if (result.status !== 0) {
-    process.exitCode = result.status ?? 1;
+    return '';
   }
+  if (result.status !== 0) process.exitCode = result.status ?? 1;
+  return result.stdout ?? '';
 }
 
-function main() {
+function originWarning() {
+  const current = existsSync(envFile) ? readFileSync(envFile, 'utf8') : '';
+  const match = /^WEB_ORIGINS=(.*)$/m.exec(current);
+  const value = match?.[1]?.trim() ?? 'http://*';
+  if (value.includes('*')) console.log('Notice: WEB_ORIGINS accepts any matching HTTP origin for demo convenience. Restrict it in runtime/.env for a shared network.');
+}
+
+function keyReminder() {
+  console.log('Load the Jev key yourself when ready: node docker/docker-app.mjs key set (or status|clear). No key is stored in env files or images; no provider call is made until it is loaded.');
+}
+
+function demoNotes(live) {
+  console.log('UI: http://localhost:5173  ·  API: http://localhost:3000/api/health/ready  ·  Mailpit UI: http://localhost:58025');
+  console.log('Seed accounts: lifecycle.hr@example.test / lifecycle.candidate@example.test (password DemoRecruitment!2026).');
+  originWarning();
+  if (live) keyReminder();
+}
+
+async function main() {
   const argv = process.argv.slice(2);
-  let engine = process.env.DOCKER_APP_ENGINE || 'docker';
+  let requested = process.env.DOCKER_APP_ENGINE || 'auto';
   if (argv[0] === '--engine') {
     if (!argv[1]) { usage(); process.exitCode = 1; return; }
-    engine = argv[1];
+    requested = argv[1];
     argv.splice(0, 2);
   }
   const [command, ...rest] = argv;
-  if (command !== 'help' && command !== undefined && !preflight(engine)) return;
+  if (command === 'help' || command === undefined) { usage(); return; }
+  const engine = chooseEngine(requested);
+  if (!engine) return;
 
   switch (command) {
     case 'up':
       ensureRuntime();
       runCompose(engine, ['up', '-d']);
+      originWarning();
       break;
+    case 'demo': {
+      const flags = new Set(rest);
+      const unknown = [...flags].filter(flag => !['--live', '--seed', '--reset'].includes(flag));
+      if (unknown.length) { console.error(`Unknown demo option: ${unknown.join(', ')}`); usage(); process.exitCode = 1; return; }
+      ensureRuntime();
+      if (flags.has('--reset')) {
+        runCompose(engine, ['run', '--rm', 'api', 'node', 'apps/api/dist/demo/setup.js', 'reset']);
+        demoNotes(flags.has('--live'));
+        break;
+      }
+      const live = flags.has('--live');
+      runCompose(engine, ['up', '-d'], live);
+      if (process.exitCode) break;
+      const status = runCompose(engine, ['run', '--rm', 'api', 'node', 'apps/api/dist/demo/setup.js', 'status'], false, true);
+      if (process.exitCode) break;
+      let state;
+      try { state = JSON.parse(status.trim()); } catch { console.error('Could not read database status.'); process.exitCode = 1; break; }
+      if (state.empty || flags.has('--seed')) {
+        runCompose(engine, ['run', '--rm', 'api', 'node', 'apps/api/dist/demo/setup.js', 'seed']);
+      } else {
+        console.log('Existing data found; seeding skipped. Use `demo --seed` or `demo --reset` deliberately.');
+      }
+      if (!process.exitCode) demoNotes(live);
+      break;
+    }
+    case 'doctor': {
+      runCompose(engine, ['ps']);
+      console.log('Readiness:');
+      try {
+        const response = await fetch('http://127.0.0.1:3000/api/health/ready');
+        console.log(await response.text());
+      } catch { console.log('API not reachable on localhost:3000.'); }
+      runCompose(engine, ['exec', 'api', 'node', 'apps/api/dist/integrations/jev/jev-key-cli.js', 'status']);
+      originWarning();
+      break;
+    }
     case 'down':
       runCompose(engine, ['down']);
       break;
@@ -118,10 +230,6 @@ function main() {
     case 'key':
       runCompose(engine, ['exec', 'api', 'node', 'apps/api/dist/integrations/jev/jev-key-cli.js', rest[0] || 'set']);
       break;
-    case 'help':
-    case undefined:
-      usage();
-      break;
     default:
       console.error(`Unknown command: ${command}`);
       usage();
@@ -129,4 +237,4 @@ function main() {
   }
 }
 
-main();
+await main();

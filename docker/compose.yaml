@@ -79,15 +79,8 @@ services:
       API_HOST: 0.0.0.0
       WEB_ORIGIN: http://localhost:5173
       BETTER_AUTH_URL: http://localhost:3000
-      SMTP_HOST: mailpit
-      SMTP_PORT: 1025
-      SMTP_SECURE: false
-      MAIL_DRIVER: ${MAIL_DRIVER:-smtp}
-      MAIL_FROM: Recruitment <recruitment@example.test>
       EXTRACTION_DRIVER: disabled
-      PROCESSING_READER: disabled
-      PROCESSING_EXECUTOR: disabled
-      PROCESSING_RUNNER: disabled
+      EXTRACTION_LIVE_CONSENT: synthetic
       RECRUITMENT_RUNTIME_ROOT: /runtime
     volumes:
       - ../runtime:/runtime

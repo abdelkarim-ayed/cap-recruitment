@@ -1,0 +1,11 @@
+# Overlay selected by `node docker/docker-app.mjs demo --live`.
+# Enables the real Jev runner with a fixed early cohort boundary so pending
+# demo applications become eligible. No provider call occurs until a key is
+# loaded into the running API's RAM.
+services:
+  api:
+    environment:
+      PROCESSING_READER: pdf
+      PROCESSING_EXECUTOR: jev
+      PROCESSING_RUNNER: jev
+      PROCESSING_LIVE_SINCE: "2000-01-01T00:00:00.000Z"
