@@ -1,5 +1,7 @@
 # CAP / recruitment demo — launch
 
+For the one-command portable Docker/Podman stack on Windows or Linux, start with [docker/README.md](docker/README.md). This guide covers the native checkout and advanced live-processing details.
+
 ## New machine / another checkout
 
 Start with [README.md](README.md#tools-to-install) for official Node/pnpm/Podman/

@@ -28,7 +28,7 @@ The Q-* gates were skipped under time pressure. Partial manual paths were report
 | Card | State |
 | --- | --- |
 | T2a | Source implemented and seeded: five vacancies/25 scenarios, reserved reset, seed-relative event dates, synthetic PDFs and declared snapshots. Guide: [lifecycle demo](../current/guides/lifecycle-demo.md). |
-| T2b | `demo:setup seed|reset` runs migrations + scoped setup; full service launcher deferred. Handoff: [CV demo launch](cv-demo-launch.md). |
+| T2b | `demo:setup seed|reset` runs migrations + scoped setup; full service launcher deferred. Handoff: [CV demo launch](cv-demo-launch.md). Selected direction in local branch `feat/portable-demo-bootstrap` (`node docker/docker-app.mjs demo`, [docker/README.md](../../docker/README.md)); not merged to `main`, pending user VM validation. |
 
 Deferred around demo data: confirm truncate/reset and an active worker before an instructor demo; integrate setup/reset with Docker rather than glue scripts. No implementation is authorized here. Development recruitment data is disposable, including manual entries; this is not permission to reset infrastructure volumes, credentials or Jev counters.
 

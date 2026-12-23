@@ -7,6 +7,8 @@ shared TypeScript/Zod domain, PostgreSQL and Redis; pnpm workspaces, no extra qu
 service. The five CV question families cover education, certification, experience,
 skill coverage and skill evidence. Extraction never ranks or selects candidates.
 
+**Fast portable demo (Windows / Linux / fresh VM):** `node docker/docker-app.mjs demo` — see [docker/README.md](docker/README.md).
+
 **[Launch guide → LAUNCH.md](LAUNCH.md)** covers real Jev versus offline mode,
 RAM-only key rotation, synthetic accounts/PDFs, worker/cache/recovery behavior and
 the existing running session. This is a development demo, not production-ready or
