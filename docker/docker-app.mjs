@@ -3,6 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
 import { homedir, platform } from 'node:os';
+import { emitKeypressEvents } from 'node:readline';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -10,6 +11,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '..');
 const composeFile = join(here, 'compose.yaml');
 const liveComposeFile = join(here, 'compose.live.yaml');
+const gmailComposeFile = join(here, 'compose.gmail.yaml');
 const runtimeDir = join(repoRoot, 'runtime');
 const envFile = join(runtimeDir, '.env');
 const engineFile = join(runtimeDir, 'engine');
@@ -24,6 +26,7 @@ Usage: node docker/docker-app.mjs [--engine docker|podman|auto] <command> [optio
 Commands:
   demo          Start everything: prepare env, migrate, seed only an empty database
   demo --live   Same, with the real Jev runner enabled (load key yourself)
+  demo --gmail  Use Gmail SMTP via hidden prompt or SMTP_USER/SMTP_PASSWORD env
   demo --seed   Also attempt the reserved dataset seed on an existing database
   demo --reset  Recreate only the reserved dataset (explicit; refuses live history)
   up            Start the stack and migrations; never seeds
@@ -111,18 +114,65 @@ function chooseEngine(requested) {
   return engine;
 }
 
-function composeArgs(engine, args, live = false) {
-  const env = { ...process.env };
+async function hiddenInput(label) {
+  if (!process.stdin.isTTY) throw new Error(`No interactive terminal; set ${label} in the shell environment before running demo --gmail.`);
+  const input = process.stdin, wasRaw = input.isRaw;
+  emitKeypressEvents(input);
+  input.setRawMode(true);
+  input.resume();
+  process.stderr.write(`${label} (hidden): `);
+  try {
+    return await new Promise((resolve, reject) => {
+      let value = '';
+      const cancel = () => finish(new Error('Cancelled.'));
+      const finish = (error) => {
+        input.removeListener('keypress', press);
+        process.removeListener('SIGINT', cancel);
+        const result = value;
+        value = '';
+        input.setRawMode(wasRaw ?? false);
+        input.pause();
+        process.stderr.write('\n');
+        error ? reject(error) : resolve(result);
+      };
+      const press = (text, key) => {
+        if (key?.ctrl && (key.name === 'c' || key.name === 'd')) return cancel();
+        if (key?.name === 'return' || key?.name === 'enter') return finish();
+        if (key?.name === 'backspace') { value = value.slice(0, -1); return; }
+        if (!key?.ctrl && !key?.meta && text) value += text;
+      };
+      input.on('keypress', press);
+      process.once('SIGINT', cancel);
+    });
+  } catch (error) {
+    input.setRawMode(wasRaw ?? false);
+    input.pause();
+    process.stderr.write('\n');
+    throw error;
+  }
+}
+
+async function gmailEnv() {
+  const user = process.env.SMTP_USER || await hiddenInput('SMTP_USER');
+  const password = process.env.SMTP_PASSWORD || await hiddenInput('SMTP_PASSWORD');
+  if (!user.trim() || !password.trim()) throw new Error('SMTP_USER and SMTP_PASSWORD must be non-empty.');
+  const from = process.env.MAIL_FROM || `Cap Recruitment <${user.trim()}>`;
+  return { SMTP_USER: user.trim(), SMTP_PASSWORD: password.trim(), MAIL_FROM: from };
+}
+
+function composeArgs(engine, args, options = {}) {
+  const env = { ...process.env, ...options.envExtra };
   if (engine === 'podman' && !env.PODMAN_COMPOSE_PROVIDER) {
     const localProvider = join(homedir(), '.local', 'bin', 'podman-compose');
     if (existsSync(localProvider)) env.PODMAN_COMPOSE_PROVIDER = localProvider;
   }
-  return { command: engine, args: ['compose', '-p', project, '-f', composeFile, ...(live ? ['-f', liveComposeFile] : []), ...args], env };
+  const overlays = [...(options.live ? ['-f', liveComposeFile] : []), ...(options.gmail ? ['-f', gmailComposeFile] : [])];
+  return { command: engine, args: ['compose', '-p', project, '-f', composeFile, ...overlays, ...args], env };
 }
 
-function runCompose(engine, args, live = false, capture = false) {
-  const { command, args: compose, env } = composeArgs(engine, args, live);
-  const result = spawnSync(command, compose, { cwd: repoRoot, stdio: capture ? ['ignore', 'pipe', 'inherit'] : 'inherit', env, encoding: 'utf8' });
+function runCompose(engine, args, options = {}) {
+  const { command, args: compose, env } = composeArgs(engine, args, options);
+  const result = spawnSync(command, compose, { cwd: repoRoot, stdio: options.capture ? ['ignore', 'pipe', 'inherit'] : 'inherit', env, encoding: 'utf8' });
   if (result.error) {
     console.error(result.error.message);
     process.exitCode = 1;
@@ -171,7 +221,7 @@ async function main() {
       break;
     case 'demo': {
       const flags = new Set(rest);
-      const unknown = [...flags].filter(flag => !['--live', '--seed', '--reset'].includes(flag));
+      const unknown = [...flags].filter(flag => !['--live', '--gmail', '--seed', '--reset'].includes(flag));
       if (unknown.length) { console.error(`Unknown demo option: ${unknown.join(', ')}`); usage(); process.exitCode = 1; return; }
       ensureRuntime();
       if (flags.has('--reset')) {
@@ -180,9 +230,14 @@ async function main() {
         break;
       }
       const live = flags.has('--live');
-      runCompose(engine, ['up', '-d'], live);
+      const gmail = flags.has('--gmail');
+      let envExtra = {};
+      if (gmail) {
+        try { envExtra = await gmailEnv(); } catch (error) { console.error(error.message); process.exitCode = 1; return; }
+      }
+      runCompose(engine, ['up', '-d'], { live, gmail, envExtra });
       if (process.exitCode) break;
-      const status = runCompose(engine, ['run', '--rm', 'api', 'node', 'apps/api/dist/demo/setup.js', 'status'], false, true);
+      const status = runCompose(engine, ['run', '--rm', 'api', 'node', 'apps/api/dist/demo/setup.js', 'status'], { capture: true });
       if (process.exitCode) break;
       let state;
       try { state = JSON.parse(status.trim()); } catch { console.error('Could not read database status.'); process.exitCode = 1; break; }

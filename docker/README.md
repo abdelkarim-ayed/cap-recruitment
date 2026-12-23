@@ -41,11 +41,17 @@ reminder and does not make provider calls on its own.
 
 ## Send mail with Gmail instead of Mailpit
 
-Edit `runtime/.env` (created on first launch, gitignored) and uncomment the
-Gmail block: set `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=587`,
-`SMTP_SECURE=false`, `SMTP_USER`, `SMTP_PASSWORD` (a Gmail 2FA App Password)
-and `MAIL_FROM=Cap Recruitment <your gmail address>`. Then run `demo` again.
-Gmail requires the From address to be your account or a verified send-as alias.
+```sh
+node docker/docker-app.mjs demo --gmail
+```
+
+The script asks (hidden) for `SMTP_USER` and a Gmail 2FA App Password, or reads
+`SMTP_USER` / `SMTP_PASSWORD` / `MAIL_FROM` from your shell environment. They
+are passed straight into the API container as environment variables — no secret
+file, image or Git commit. `MAIL_FROM` defaults to `Cap Recruitment <SMTP_USER>`;
+Gmail requires that address to be your account or a verified send-as alias.
+
+Can be combined with `--live`: `demo --gmail --live`.
 
 ## Commands
 
@@ -53,6 +59,7 @@ Gmail requires the From address to be your account or a verified send-as alias.
 | --- | --- |
 | `demo` | Start everything; migrate; seed only if the database is empty |
 | `demo --live` | Same, with real Jev extraction enabled |
+| `demo --gmail` | Same, with Gmail SMTP instead of Mailpit |
 | `up` | Start and migrate; never seeds |
 | `stop` / `start` / `restart` / `status` / `logs` | Everyday container control |
 | `down` | Remove containers; keeps volumes and `runtime/` |

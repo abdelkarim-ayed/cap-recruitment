@@ -49,8 +49,13 @@ docker compose -p recruitment-app -f docker/compose.yaml run --rm api node apps/
 docker compose -p recruitment-app -f docker/compose.yaml exec api node apps/api/dist/integrations/jev/jev-key-cli.js set
 ```
 
-`compose.live.yaml` is the overlay used by `demo --live`; base commands and
-seeding never load it.
+`compose.live.yaml` is the overlay used by `demo --live` and `compose.gmail.yaml`
+by `demo --gmail`; base commands and seeding never load them. Gmail credentials
+are interpolated from the launcher's process environment, so no secret file is
+needed. The commented Gmail block in `runtime.env.example` remains as an
+optional file-based fallback (`runtime/.env` is gitignored; note the API also
+dotenv-loads `/runtime/.env` through the bind mount, so the shell/overlay path
+is preferable for secrets).
 
 ## Parameters
 
@@ -62,7 +67,7 @@ seeding never load it.
 | `DATABASE_URL`, `REDIS_URL` | Compose service names | Compose supplies these; Redis is required by health and the spending guard. |
 | `RECRUITMENT_RUNTIME_ROOT` | `/runtime` | Fixed in the image and Compose; keep private state outside the source tree. |
 | `PORT` | `3000` API, `5173` web | nginx listens on `${PORT}` when hosts inject a web port. |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM` | Mailpit values in `runtime/.env` | Gmail block is commented in the template; set user/password together. |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM` | Mailpit values in `runtime/.env` | `demo --gmail` supplies Gmail values from shell/hidden prompt; file block is an optional fallback. |
 | `MAIL_DRIVER` | unset (`smtp`) | Optional private file capture (`file`); may be deprecated. |
 | `EXTRACTION_DRIVER`, `EXTRACTION_LIVE_CONSENT` | `disabled`, `synthetic` in Compose | Internal/legacy defaults; not part of the launch procedure and may be retired. |
 | `PROCESSING_*` | disabled by default | Selected by the `demo --live` overlay; no manual edits needed. |

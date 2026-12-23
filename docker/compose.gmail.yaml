@@ -1,0 +1,12 @@
+# Overlay selected by `node docker/docker-app.mjs demo --gmail`.
+# SMTP credentials are interpolated from the launcher's process environment;
+# they are never written to a file, image or Git.
+services:
+  api:
+    environment:
+      SMTP_HOST: ${SMTP_HOST:-smtp.gmail.com}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:?Set SMTP_USER or run demo --gmail}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:?Set SMTP_PASSWORD or run demo --gmail}
+      MAIL_FROM: ${MAIL_FROM:?Set MAIL_FROM or run demo --gmail}
