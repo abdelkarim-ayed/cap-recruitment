@@ -73,7 +73,7 @@ the default backend socket; they do not inherit the backend's credential.
 
 ## Manual demonstration
 
-1. HR: `lifecycle.hr@example.test`; candidate: `lifecycle.candidate@example.test`.
+1. HR: `alex.martin@example.test` (or `morgan.dubois@example.test` admin); candidate: `taylor.nguyen@example.test`.
    Seed-created password `DemoRecruitment!2026`; existing passwords preserved.
 2. Inspect the Data Analyst draft's sentence-style form builder, or create a new
    draft. HR supplies target skills/credentials/scopes, not provider rubrics.

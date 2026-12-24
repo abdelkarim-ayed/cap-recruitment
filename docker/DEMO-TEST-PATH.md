@@ -21,7 +21,7 @@ so you don't need to recreate the VM between cases.
 
 | # | State / goal | Command | What to check |
 |---|---|---|---|
-| 1 | Fresh VM, empty DB, Mailpit, processing off | `node docker/docker-app.mjs demo` | Auto engine chosen and remembered in `runtime/engine`; `runtime/.env` + secret created; migrations + seed ran; UI `http://localhost:5173`, Mailpit `http://localhost:58025`. Sign in as `lifecycle.hr@example.test` / `DemoRecruitment!2026` (OTP/password mail in Mailpit). Two seeded applications are still pending. |
+| 1 | Fresh VM, empty DB, Mailpit, processing off | `node docker/docker-app.mjs demo` | Auto engine chosen and remembered in `runtime/engine`; `runtime/.env` + secret created; migrations + seed ran; UI `http://localhost:5173`, Mailpit `http://localhost:58025`. Sign in as `alex.martin@example.test` (recruiter) or `morgan.dubois@example.test` (admin) / `DemoRecruitment!2026` (OTP/password mail in Mailpit). Two seeded applications are still pending. |
 | 2 | DB already has content | `node docker/docker-app.mjs demo` | Prints "Existing data found; seeding skipped". Data unchanged. `node docker/docker-app.mjs doctor` shows ready and key empty. |
 | 3 | Force-seed on existing DB | `node docker/docker-app.mjs demo --seed` | Reserved dataset preserved, no duplicates, no overwrite of your edits. |
 | 4 | Gmail sender instead of Mailpit | `node docker/docker-app.mjs demo --gmail` | Hidden prompt (or `SMTP_USER`/`SMTP_PASSWORD`/`MAIL_FROM` shell env). No secret file written. API container recreated; request a password reset/OTP and confirm it arrives in Gmail. `--gmail` does not include the live overlay. |

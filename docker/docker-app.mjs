@@ -196,7 +196,7 @@ function keyReminder() {
 
 function demoNotes(live) {
   console.log('UI: http://localhost:5173  ·  API: http://localhost:3000/api/health/ready  ·  Mailpit UI: http://localhost:58025');
-  console.log('Seed accounts: lifecycle.hr@example.test / lifecycle.candidate@example.test (password DemoRecruitment!2026).');
+  console.log('Seed accounts: alex.martin@example.test (recruiter), morgan.dubois@example.test (admin), taylor.nguyen@example.test (candidate); password DemoRecruitment!2026 (created only when absent).');
   originWarning();
   if (live) keyReminder();
 }
