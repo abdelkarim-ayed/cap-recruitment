@@ -50,7 +50,7 @@ services:
       REDIS_URL: redis://redis:6379
       RECRUITMENT_RUNTIME_ROOT: /runtime
     volumes:
-      - ../runtime:/runtime
+      - ../runtime:/runtime:z
     restart: "no"
     command: ["sh", "-c", "node apps/api/dist/auth/migrate.js && node apps/api/dist/database/migrate.js"]
     depends_on:
@@ -83,7 +83,7 @@ services:
       EXTRACTION_LIVE_CONSENT: synthetic
       RECRUITMENT_RUNTIME_ROOT: /runtime
     volumes:
-      - ../runtime:/runtime
+      - ../runtime:/runtime:z
     ports:
       - "3000:3000"
     healthcheck:

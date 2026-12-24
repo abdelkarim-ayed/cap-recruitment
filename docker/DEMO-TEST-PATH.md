@@ -10,7 +10,8 @@ so you don't need to recreate the VM between cases.
   RAM, 25 GB disk, internet access for images and package installs.
 - Inside the VM install **Podman + `podman-compose`** (or Docker Engine +
   Compose plugin) and **Node** (the launcher is `.mjs`; containers do not
-  provide it).
+  provide it). On SELinux hosts (Fedora), `:z` on the `runtime/` bind mount
+  handles rootless container write access.
 - Network: simplest is default NAT + SSH, then tunnel the ports from your host:
   `ssh -L 5173:localhost:5173 -L 58025:localhost:58025 -L 3000:localhost:3000 user@vm-ip`.
   If you prefer a bridged VM with its own LAN IP, all ports are reachable

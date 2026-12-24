@@ -225,7 +225,7 @@ async function main() {
       if (unknown.length) { console.error(`Unknown demo option: ${unknown.join(', ')}`); usage(); process.exitCode = 1; return; }
       ensureRuntime();
       if (flags.has('--reset')) {
-        runCompose(engine, ['run', '--rm', 'api', 'node', 'apps/api/dist/demo/setup.js', 'reset']);
+        runCompose(engine, ['run', '--rm', '-T', 'api', 'node', 'apps/api/dist/demo/setup.js', 'reset']);
         demoNotes(flags.has('--live'));
         break;
       }
@@ -237,12 +237,12 @@ async function main() {
       }
       runCompose(engine, ['up', '-d'], { live, gmail, envExtra });
       if (process.exitCode) break;
-      const status = runCompose(engine, ['run', '--rm', 'api', 'node', 'apps/api/dist/demo/setup.js', 'status'], { capture: true });
+      const status = runCompose(engine, ['run', '--rm', '-T', 'api', 'node', 'apps/api/dist/demo/setup.js', 'status'], { capture: true });
       if (process.exitCode) break;
       let state;
       try { state = JSON.parse(status.trim()); } catch { console.error('Could not read database status.'); process.exitCode = 1; break; }
       if (state.empty || flags.has('--seed')) {
-        runCompose(engine, ['run', '--rm', 'api', 'node', 'apps/api/dist/demo/setup.js', 'seed']);
+        runCompose(engine, ['run', '--rm', '-T', 'api', 'node', 'apps/api/dist/demo/setup.js', 'seed']);
       } else {
         console.log('Existing data found; seeding skipped. Use `demo --seed` or `demo --reset` deliberately.');
       }
@@ -276,11 +276,11 @@ async function main() {
       break;
     case 'seed':
       ensureRuntime();
-      runCompose(engine, ['run', '--rm', 'api', 'node', 'apps/api/dist/demo/setup.js', 'seed']);
+      runCompose(engine, ['run', '--rm', '-T', 'api', 'node', 'apps/api/dist/demo/setup.js', 'seed']);
       break;
     case 'reset':
       ensureRuntime();
-      runCompose(engine, ['run', '--rm', 'api', 'node', 'apps/api/dist/demo/setup.js', 'reset']);
+      runCompose(engine, ['run', '--rm', '-T', 'api', 'node', 'apps/api/dist/demo/setup.js', 'reset']);
       break;
     case 'key':
       runCompose(engine, ['exec', 'api', 'node', 'apps/api/dist/integrations/jev/jev-key-cli.js', rest[0] || 'set']);

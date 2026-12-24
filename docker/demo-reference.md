@@ -84,6 +84,8 @@ is preferable for secrets).
   local login flow.
 - **File ownership.** One-shot setup containers write `runtime/.local` as the
   container user; the host user may need `sudo` to inspect those files. Do not
-  change Compose `user:` without rethinking the file-mode guards.
+  change Compose `user:` without rethinking the file-mode guards. The
+  `../runtime:/runtime:z` mount label lets SELinux-enabled hosts (Fedora)
+  with rootless Docker or Podman write into `runtime/`.
 - **Native PDF dependency.** Do not install with `--no-optional`; the native
   PDF parser needs its platform-specific optional package.
