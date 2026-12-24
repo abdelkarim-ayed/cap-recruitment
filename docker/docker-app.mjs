@@ -172,14 +172,15 @@ function composeArgs(engine, args, options = {}) {
 
 function runCompose(engine, args, options = {}) {
   const { command, args: compose, env } = composeArgs(engine, args, options);
-  const result = spawnSync(command, compose, { cwd: repoRoot, stdio: options.capture ? ['ignore', 'pipe', 'inherit'] : 'inherit', env, encoding: 'utf8' });
+  const result = spawnSync(command, compose, { cwd: repoRoot, stdio: options.capture ? ['ignore', 'pipe', 'pipe'] : 'inherit', env, encoding: 'utf8' });
   if (result.error) {
     console.error(result.error.message);
     process.exitCode = 1;
     return '';
   }
+  if (options.capture && result.stderr) process.stderr.write(result.stderr);
   if (result.status !== 0) process.exitCode = result.status ?? 1;
-  return result.stdout ?? '';
+  return options.capture ? `${result.stdout ?? ''}\n${result.stderr ?? ''}` : '';
 }
 
 function originWarning() {
@@ -240,7 +241,9 @@ async function main() {
       const status = runCompose(engine, ['run', '--rm', '-T', 'api', 'node', 'apps/api/dist/demo/setup.js', 'status'], { capture: true });
       if (process.exitCode) break;
       let state;
-      try { state = JSON.parse(status.trim()); } catch { console.error('Could not read database status.'); process.exitCode = 1; break; }
+      const marker = /^DEMO_DB_STATUS:(\{.*\})$/m.exec(status);
+      try { state = JSON.parse(marker ? marker[1] : status.trim()); }
+      catch { console.error('Could not read database status.'); process.exitCode = 1; break; }
       if (state.empty || flags.has('--seed')) {
         runCompose(engine, ['run', '--rm', '-T', 'api', 'node', 'apps/api/dist/demo/setup.js', 'seed']);
       } else {

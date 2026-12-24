@@ -17,7 +17,7 @@ if (mode === 'status') {
       (SELECT count(*)::int FROM vacancies) AS vacancies,
       (SELECT count(*)::int FROM applications) AS applications`);
     const counts = result.rows[0] as { users: number; vacancies: number; applications: number };
-    console.log(JSON.stringify({ ...counts, empty: counts.users === 0 && counts.vacancies === 0 && counts.applications === 0 }));
+    console.log(`DEMO_DB_STATUS:${JSON.stringify({ ...counts, empty: counts.users === 0 && counts.vacancies === 0 && counts.applications === 0 })}`);
   } finally {
     await database.end();
   }
